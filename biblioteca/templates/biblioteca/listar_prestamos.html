@@ -1,0 +1,145 @@
+{% extends 'biblioteca/base.html' %}
+
+{% block title %}Gestión de Préstamos{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2 class="fw-bold"><i class="fas fa-list-alt"></i> Gestión de Préstamos</h2>
+        <p class="text-muted">Administra el historial y estado de los libros prestados.</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <a href="{% url 'crear_prestamo' %}" class="btn btn-primary btn-lg shadow-sm"
+            style="background: linear-gradient(90deg, #667eea, #764ba2); border:none;">
+            <i class="fas fa-plus-circle"></i> Nuevo Préstamo
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white p-0">
+        <ul class="nav nav-tabs card-header-tabs m-0 p-2">
+            <li class="nav-item">
+                <a class="nav-link {% if not estado_actual %}active fw-bold{% endif %}"
+                    href="{% url 'listar_prestamos' %}">
+                    Todos
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if estado_actual == 'ACTIVO' %}active fw-bold text-primary{% endif %}"
+                    href="?estado=ACTIVO">
+                    🟢 Activos
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if estado_actual == 'VENCIDO' %}active fw-bold text-danger{% endif %}"
+                    href="?estado=VENCIDO">
+                    🔴 Vencidos
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if estado_actual == 'DEVUELTO' %}active fw-bold text-success{% endif %}"
+                    href="?estado=DEVUELTO">
+                    ✅ Devueltos
+                </a>
+            </li>
+        </ul>
+    </div>
+
+    <div class="card-body p-0">
+        <div class="p-3 bg-light border-bottom">
+            <form method="GET" class="row g-2">
+                {% if estado_actual %}
+                <input type="hidden" name="estado" value="{{ estado_actual }}">
+                {% endif %}
+                <div class="col-md-4">
+                    <input type="text" name="q" class="form-control" placeholder="Buscar por usuario o libro..."
+                        value="{{ query_actual }}">
+                </div>
+                <div class="col-auto">
+                    <button type="submit" class="btn btn-secondary">Buscar</button>
+                    {% if query_actual or estado_actual %}
+                    <a href="{% url 'listar_prestamos' %}" class="btn btn-outline-secondary">Limpiar</a>
+                    {% endif %}
+                </div>
+            </form>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Libro</th>
+                        <th>Usuario</th>
+                        <th>Fecha Préstamo</th>
+                        <th>Devolución Prevista</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in prestamos %}
+                    <tr>
+                        <td><span class="text-muted">#{{ p.id }}</span></td>
+                        <td class="fw-bold">{{ p.libro.titulo }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="bg-light rounded-circle text-center me-2"
+                                    style="width: 30px; height: 30px; line-height: 30px;">
+                                    👤
+                                </div>
+                                {{ p.usuario.username }}
+                            </div>
+                        </td>
+                        <td>{{ p.fecha_prestamo|date:"d/m/Y" }}</td>
+                        <td>
+                            {{ p.fecha_devolucion|date:"d/m/Y H:i" }}
+                            {% if p.estado == 'ACTIVO' and p.fecha_devolucion < now %} <span
+                                class="badge bg-danger ms-1">!</span>
+                                {% endif %}
+                        </td>
+                        <td>
+                            {% if p.estado == 'ACTIVO' %}
+                            <span class="badge bg-primary bg-opacity-10 text-primary border border-primary">En
+                                Curso</span>
+                            {% elif p.estado == 'DEVUELTO' %}
+                            <span
+                                class="badge bg-success bg-opacity-10 text-success border border-success">Devuelto</span>
+                            {% elif p.estado == 'VENCIDO' %}
+                            <span class="badge bg-danger bg-opacity-10 text-danger border border-danger">Vencido</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if p.estado == 'ACTIVO' or p.estado == 'VENCIDO' %}
+                            <a href="{% url 'registrar_devolucion' p.id %}" class="btn btn-sm btn-outline-success"
+                                title="Marcar como devuelto"
+                                onclick="return confirm('¿Confirmas la recepción del libro \'{{ p.libro.titulo }}\'?\nEsto aumentará el stock disponible.');">
+                                ↩️
+                            </a>
+                            {% else %}
+                            <button class="btn btn-sm btn-light text-success" disabled>
+                                ✔️
+                            </button>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-5">
+                            <h4 class="text-muted">No se encontraron préstamos</h4>
+                            {% if estado_actual %}
+                            <p>En el filtro: <strong>{{ estado_actual }}</strong></p>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="card-footer text-muted text-end">
+        Total: {{ prestamos.count }} registros
+    </div>
+</div>
+{% endblock %}

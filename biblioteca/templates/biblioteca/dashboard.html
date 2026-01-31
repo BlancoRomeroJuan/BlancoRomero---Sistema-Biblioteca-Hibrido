@@ -1,0 +1,140 @@
+{% extends 'biblioteca/base.html' %}
+
+{% block title %}Dashboard - Sistema Biblioteca{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1 class="mb-4">
+        <i class="fas fa-chart-line"></i> Panel de Control
+    </h1>
+
+    <!-- Tarjetas de Estadísticas -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-book"></i> Total Libros
+                    </h5>
+                    <h2 class="card-text">{{ total_libros }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-check-circle"></i> Disponibles
+                    </h5>
+                    <h2 class="card-text">{{ libros_disponibles }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-hand-holding"></i> Préstamos Activos
+                    </h5>
+                    <h2 class="card-text">{{ total_prestamos_activos }}</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card text-white bg-info mb-3">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <i class="fas fa-history"></i> Total Préstamos
+                    </h5>
+                    <h2 class="card-text">{{ total_prestamos_historico }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Acciones Rápidas -->
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5><i class="fas fa-bolt"></i> Acciones Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'listar_libros' %}" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-list"></i> Ver Todos los Libros
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="{% url 'crear_libro' %}" class="btn btn-success btn-lg w-100">
+                                <i class="fas fa-plus"></i> Agregar Nuevo Libro
+                            </a>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <a href="/admin/" class="btn btn-info btn-lg w-100">
+                                <i class="fas fa-cog"></i> Panel de Administración
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Información del Sistema -->
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header bg-dark text-white">
+                    <h5><i class="fas fa-database"></i> Estadísticas de Bases de Datos</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-server"></i> MySQL (Relacional)</h6>
+                            <ul class="list-group">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Libros</strong>
+                                    <span class="badge bg-primary">{{ total_libros }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Estado</strong>
+                                    <span class="badge bg-success">✅ Conectado</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-leaf"></i> MongoDB (NoSQL)</h6>
+                            {% if mongodb_stats.mongodb_conectado %}
+                            <ul class="list-group">
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Logs</strong>
+                                    <span class="badge bg-warning text-dark">{{ mongodb_stats.logs_count }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Total Documentos</strong>
+                                    <span class="badge bg-primary">{{ mongodb_stats.total_documentos }}</span>
+                                </li>
+                                <li class="list-group-item d-flex justify-content-between">
+                                    <strong>Estado</strong>
+                                    <span class="badge bg-success">✅ Conectado</span>
+                                </li>
+                            </ul>
+                            {% else %}
+                            <div class="alert alert-warning">MongoDB no disponible</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endblock %}

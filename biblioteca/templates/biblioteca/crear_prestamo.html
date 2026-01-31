@@ -1,0 +1,93 @@
+{% extends 'biblioteca/base.html' %}
+
+{% block title %}Agregar Préstamo (Admin){% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="card shadow border-0">
+            <div class="card-header bg-dark text-white p-3">
+                <h4 class="mb-0">Agregar Préstamo</h4>
+            </div>
+            
+            <div class="card-body p-4" style="background-color: #f8f9fa;">
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label for="libro" class="form-label fw-bold">Libro:</label>
+                        <div class="input-group">
+                            <select name="libro" id="libro" class="form-select" required>
+                                <option value="" selected disabled>---------</option>
+                                {% for l in libros %}
+                                    <option value="{{ l.id }}">
+                                        {{ l.titulo }} (Stock: {{ l.stock }})
+                                    </option>
+                                {% endfor %}
+                            </select>
+                            <span class="input-group-text bg-success text-white"><i class="fas fa-plus"></i></span>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="usuario" class="form-label fw-bold">Usuario:</label>
+                        <div class="input-group">
+                            <select name="usuario" id="usuario" class="form-select" required>
+                                <option value="" selected disabled>---------</option>
+                                {% for u in usuarios %}
+                                    <option value="{{ u.id }}">{{ u.username }}</option>
+                                {% endfor %}
+                            </select>
+                            <span class="input-group-text bg-success text-white"><i class="fas fa-plus"></i></span>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="row mb-4">
+                        <label class="form-label fw-bold mb-2">Fecha de Devolución:</label>
+                        
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text">Fecha:</span>
+                                <input type="date" name="fecha_devolucion_date" class="form-control">
+                            </div>
+                            <div class="form-text">Dejar vacío para cálculo automático</div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="input-group">
+                                <span class="input-group-text">Hora:</span>
+                                <input type="time" name="fecha_devolucion_time" class="form-control" value="12:00">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <label for="estado" class="form-label fw-bold">Estado:</label>
+                            <select name="estado" id="estado" class="form-select">
+                                <option value="ACTIVO" selected>Activo</option>
+                                <option value="DEVUELTO">Devuelto</option>
+                                <option value="VENCIDO">Vencido</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="dias_prestamo" class="form-label fw-bold">Días de Préstamo:</label>
+                            <input type="number" name="dias_prestamo" id="dias_prestamo" class="form-control" value="14">
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between mt-5 bg-white p-3 rounded shadow-sm">
+                        <a href="{% url 'listar_libros' %}" class="btn btn-outline-danger">Eliminar / Cancelar</a>
+                        <button type="submit" class="btn btn-info text-white px-5 fw-bold" style="background-color: #417690;">
+                            GUARDAR
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
